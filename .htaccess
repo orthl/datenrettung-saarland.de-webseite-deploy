@@ -1,0 +1,36 @@
+# datenrettung-saarland.de (Plesk/Apache). Vorbereitet 19.12.2026, noch nicht live.
+# Eine URL-Variante: https, ohne www, mit Schrägstrich am Ende (SEO-Skill A3/A4, Search Console: Doppel-URLs).
+Options -Indexes
+DirectorySlash On
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # www -> ohne www (live liefert www heute mit 200 aus)
+  RewriteCond %{HTTP_HOST} ^www\.datenrettung-saarland\.de$ [NC]
+  RewriteRule ^(.*)$ https://datenrettung-saarland.de/$1 [R=301,L]
+  # http -> https
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^(.*)$ https://datenrettung-saarland.de/$1 [R=301,L]
+  # Seiten ohne Schrägstrich -> mit Schrägstrich (nur Pfade ohne Dateiendung)
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_URI} !\.[A-Za-z0-9]{1,5}$
+  RewriteCond %{REQUEST_URI} !/$
+  RewriteRule ^(.*)$ https://datenrettung-saarland.de/$1/ [R=301,L]
+  # altes Formularziel der bisherigen Seite
+  RewriteRule ^anfrage\.php$ /kontakt.php [L]
+</IfModule>
+
+# Konfiguration des Formulars nie direkt ausliefern
+<Files "kontakt-config.php">
+  Require all denied
+</Files>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  <FilesMatch "\.(woff2|webp|png|svg)$">
+    Header set Cache-Control "public, max-age=31536000"
+  </FilesMatch>
+</IfModule>
